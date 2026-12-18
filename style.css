@@ -1,4 +1,4 @@
-/* 기본 (PC 화면: 기존 스타일 그대로 유지) */
+/* 기본 데스크탑 화면 */
 * { box-sizing: border-box; font-family: 'Malgun Gothic', sans-serif; }
 body { background: #f4f4f4; margin: 0; padding: 20px; color: #222; }
 .container { max-width: 600px; margin: 0 auto; }
@@ -37,7 +37,7 @@ pre { white-space: pre-line; line-height: 1.6; font-size: 0.9rem; margin: 0; fon
 footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #ccc; text-align: center; font-size: 0.78rem; color: #666; line-height: 1.5; }
 footer p { margin: 4px 0; }
 
-/* 모바일 화면 (가로 600px 이하일 때만 적용) */
+/* 모바일 화면 (가로 600px 이하일 때 적용) */
 @media (max-width: 600px) {
   body { padding: 14px; }
   header { margin-bottom: 16px; }
