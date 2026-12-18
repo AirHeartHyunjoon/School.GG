@@ -1,7 +1,8 @@
 /* 데스크탑용 */
 * { box-sizing: border-box; font-family: 'Malgun Gothic', sans-serif; }
-body { background: #f4f4f4; margin: 0; padding: 20px; color: #222; }
-.container { max-width: 600px; margin: 0 auto; }
+html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #f4f4f4; color: #222; }
+body { padding: 20px; }
+.container { max-width: 600px; margin: 0 auto; width: 100%; }
 
 header { text-align: center; margin-bottom: 20px; }
 header h1 { color: #222; font-size: 1.4rem; margin: 0 0 6px; }
@@ -40,21 +41,31 @@ footer p { margin: 4px 0; }
 
 /* 모바일용 (가로 600px 이하일 때 적용) */
 @media (max-width: 600px) {
-  body { padding: 14px; }
-  header { margin-bottom: 16px; }
-  header h1 { font-size: 1.35rem; }
-  header p { font-size: 0.88rem; line-height: 1.4; }
+  body { padding: 12px; }
+  header { text-align: left; margin-bottom: 14px; }
+  header h1 { font-size: 1.3rem; }
+  header p { font-size: 0.85rem; line-height: 1.4; }
 
   .search-box { flex-wrap: wrap; }
   .search-box select { width: 100%; }
-  select, input[type="text"], button { padding: 11px 12px; font-size: 16px; }
+  select, input[type="text"], button { padding: 10px; font-size: 16px; }
   input[type="text"] { min-width: 0; }
   button { white-space: nowrap; }
 
-  .school-btn { font-size: 0.9rem; white-space: normal; line-height: 1.4; }
-  .card { padding: 14px; }
-  pre { white-space: pre-wrap; word-break: break-word; }
+  .school-btn { font-size: 0.88rem; white-space: normal; line-height: 1.4; }
+  .card { padding: 12px; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: 0.88rem; }
 
-  .allergy-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; font-size: 0.78rem; }
+  .allergy-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    gap: 8px 6px;
+    padding: 10px;
+    font-size: 0.82rem;
+  }
+  .allergy-box label { width: 100%; justify-content: flex-start; }
   .allergy-box input[type="checkbox"] { width: 15px; height: 15px; }
+
+  footer { text-align: left; }
 }
