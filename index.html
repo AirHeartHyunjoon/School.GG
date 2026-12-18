@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SCHOOL.GG에서 전국 초·중·고등학교 기본정보, 알레르기 필터링 주간 급식 식단표, 주요 학사일정을 조회하세요.">
+  <title>SCHOOL.GG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>SCHOOL.GG</h1>
+      <p>SCHOOL.GG에서 전국 초·중·고등학교의 기본정보, 주간 급식 식단표, 주요 학사일정을 한눈에 조회할 수 있습니다.</p>
+    </header>
+
+    <div class="search-box">
+      <select id="eduSelect">
+        <option value="">전체 지역</option>
+        <option value="B10">서울</option>
+        <option value="C10">부산</option>
+        <option value="D10">대구</option>
+        <option value="E10">인천</option>
+        <option value="F10">광주</option>
+        <option value="G10">대전</option>
+        <option value="H10">울산</option>
+        <option value="I10">세종</option>
+        <option value="J10">경기</option>
+        <option value="K10">강원</option>
+        <option value="M10">충북</option>
+        <option value="N10">충남</option>
+        <option value="P10">전북</option>
+        <option value="Q10">전남</option>
+        <option value="R10">경북</option>
+        <option value="S10">경남</option>
+        <option value="T10">제주</option>
+      </select>
+      <input type="text" id="schoolInput" placeholder="학교명 입력" onkeydown="if(event.key==='Enter') searchSchool()">
+      <button onclick="searchSchool()">검색</button>
+    </div>
+
+    <section class="card info-text">
+      <h2>이용 안내</h2>
+      <p>지역 선택 후 학교명 일부만 입력해도 검색됩니다. 알레르기 항목을 체크하면 해당 성분이 포함된 반찬은 급식 목록에서 자동으로 제외됩니다.</p>
+    </section>
+
+    <div id="status" class="status"></div>
+    <div id="schoolList" class="school-list hidden"></div>
+
+    <section id="resultArea" class="hidden">
+      <article class="card">
+        <h2>학교 기본 정보</h2>
+        <pre id="schoolInfo"></pre>
+      </article>
+      <article class="card">
+        <h2>주간 급식 (7일)</h2>
+        <div id="allergyBox" class="allergy-box"></div>
+        <pre id="mealInfo"></pre>
+      </article>
+      <article class="card">
+        <h2>주요 학사일정 (30일)</h2>
+        <pre id="schedInfo"></pre>
+      </article>
+    </section>
+
+    <footer>
+      <p>데이터 출처: 교육부 나이스(NEIS) 교육정보 개방 포털</p>
+      <p>개인정보처리방침: 본 사이트는 개인정보를 서버에 수집·저장하지 않으며, 맞춤형 광고 제공을 위해 쿠키가 사용될 수 있습니다.</p>
+      <p>© 2026 SCHOOL.GG. All rights reserved.</p>
+    </footer>
+  </main>
+  <script src="code.js"></script>
+</body>
+</html>
