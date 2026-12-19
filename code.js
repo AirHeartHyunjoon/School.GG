@@ -4,23 +4,13 @@ const ALLERGIES = [
   '13.아황산류', '14.호두', '15.닭고기', '16.쇠고기', '17.오징어', '18.조개류'
 ];
 
-const EXCLUDE_EVENTS = ['토요휴업일', '일요휴업일', '겨울방학'];
+const EXCLUDE_EVENTS = ['토요휴업일', '일요휴업일', '겨울방학', '여름방학'];
+const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 let lastMealRows = [];
 
-// DOM 요소 캐싱
-const DOM = {
-  allergyBox: null,
-  schoolInput: null,
-  eduSelect: null,
-  status: null,
-  schoolList: null,
-  resultArea: null,
-  schoolInfo: null,
-  mealInfo: null,
-  schedInfo: null
-};
+const DOM = {};
 
-// NEIS API 호출 헬퍼
+// 내부 프록시(/api/neis)를 통해 NEIS API 호출
 const fetchNeis = async (ep, params = {}) => {
   const query = new URLSearchParams({ ep, ...params });
   const res = await fetch(`/api/neis?${query}`);
@@ -28,7 +18,6 @@ const fetchNeis = async (ep, params = {}) => {
   return res.json();
 };
 
-// 날짜 유틸리티
 const getLocalYMD = (addDays = 0) => {
   const d = new Date();
   d.setDate(d.getDate() + addDays);
@@ -38,9 +27,14 @@ const getLocalYMD = (addDays = 0) => {
   return `${year}${month}${day}`;
 };
 
-const formatDotDate = (ymd) => `${ymd.slice(0, 4)}.${ymd.slice(4, 6)}.${ymd.slice(6, 8)}`;
+const formatDateWithDay = (ymd) => {
+  const y = Number(ymd.slice(0, 4));
+  const m = Number(ymd.slice(4, 6)) - 1;
+  const d = Number(ymd.slice(6, 8));
+  const dayName = DAY_NAMES[new Date(y, m, d).getDay()];
+  return `${ymd.slice(4, 6)}.${ymd.slice(6, 8)} (${dayName})`;
+};
 
-// UI 상태 제어 헬퍼
 const setUIState = ({ statusText = '', showStatus = false, showList = false, showResult = false }) => {
   DOM.status.textContent = statusText;
   DOM.status.classList.toggle('hidden', !showStatus);
@@ -48,32 +42,37 @@ const setUIState = ({ statusText = '', showStatus = false, showList = false, sho
   DOM.resultArea.classList.toggle('hidden', !showResult);
 };
 
-// 초기화
 window.addEventListener('DOMContentLoaded', async () => {
-  // DOM 캐싱 할당
-  DOM.allergyBox = document.getElementById('allergyBox');
-  DOM.schoolInput = document.getElementById('schoolInput');
-  DOM.eduSelect = document.getElementById('eduSelect');
-  DOM.status = document.getElementById('status');
-  DOM.schoolList = document.getElementById('schoolList');
-  DOM.resultArea = document.getElementById('resultArea');
-  DOM.schoolInfo = document.getElementById('schoolInfo');
-  DOM.mealInfo = document.getElementById('mealInfo');
-  DOM.schedInfo = document.getElementById('schedInfo');
+  [
+    'allergyBox', 'schoolInput', 'eduSelect', 'searchBtn', 'resetAllergyBtn',
+    'status', 'schoolList', 'resultArea', 'schoolInfo', 'mealInfo', 'schedInfo'
+  ].forEach((id) => {
+    DOM[id] = document.getElementById(id);
+  });
 
-  // 알레르기 체크박스 렌더링
+  DOM.searchBtn.addEventListener('click', searchSchool);
+  DOM.schoolInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') searchSchool();
+  });
+
+  DOM.resetAllergyBtn.addEventListener('click', () => {
+    DOM.allergyBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+      cb.checked = false;
+    });
+    renderMeals();
+  });
+
   DOM.allergyBox.innerHTML = ALLERGIES.map((item, idx) => `
     <label>
       <input type="checkbox" value="${idx + 1}"> ${item}
     </label>
   `).join('');
 
-  // 이벤트 위임으로 알레르기 체크 감지 (개별 onchange 제거)
+  // 체크박스 변경 이벤트를 컨테이너에서 일괄 처리
   DOM.allergyBox.addEventListener('change', (e) => {
     if (e.target.matches('input[type="checkbox"]')) renderMeals();
   });
 
-  // 기본 학교 로드
   try {
     const sData = await fetchNeis('schoolInfo', { SCHUL_NM: '명인중학교', ATPT_OFCDC_SC_CODE: 'J10' });
     const defaultSchool = sData?.schoolInfo?.[1]?.row?.[0];
@@ -83,12 +82,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-// 학교 검색
 async function searchSchool() {
   const name = DOM.schoolInput.value.trim();
-  if (!name) return alert('학교명을 입력하세요.');
+  if (!name) return alert('학교명을 입력해 주세요.');
 
-  setUIState({ statusText: 'Loading...', showStatus: true });
+  setUIState({ statusText: '학교를 검색하고 있습니다...', showStatus: true });
 
   try {
     const params = { SCHUL_NM: name, pSize: 50 };
@@ -110,16 +108,16 @@ async function searchSchool() {
       showList: true
     });
 
-    // DocumentFragment로 리플로우 최소화
     const fragment = document.createDocumentFragment();
     schools.forEach((school) => {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'school-btn';
       btn.textContent = `${school.SCHUL_NM} (${school.ATPT_OFCDC_SC_NM}) - ${school.ORG_RDNMA}`;
-      btn.onclick = () => {
+      btn.addEventListener('click', () => {
         DOM.schoolList.classList.add('hidden');
         getWeeklyData(school);
-      };
+      });
       fragment.appendChild(btn);
     });
 
@@ -130,39 +128,79 @@ async function searchSchool() {
   }
 }
 
-// 체크된 알레르기를 제외하고 급식 출력
 function renderMeals() {
   if (!lastMealRows.length) {
-    DOM.mealInfo.textContent = '급식 데이터 없음';
+    DOM.mealInfo.innerHTML = '<div class="empty-msg">조회된 급식 데이터가 없습니다.</div>';
     return;
   }
 
-  // Set을 사용하여 검색 성능 O(1) 확보
+  const todayYMD = getLocalYMD(0);
+  // 선택된 알레르기 번호를 빠르게 조회하기 위해 Set 사용
   const checkedSet = new Set(
     Array.from(DOM.allergyBox.querySelectorAll('input:checked'), (el) => el.value)
   );
 
-  const meals = lastMealRows.map((m) => {
-    const dishes = m.DDISH_NM
+  DOM.mealInfo.innerHTML = lastMealRows.map((m) => {
+    const isToday = m.MLSV_YMD === todayYMD;
+    const filteredDishes = m.DDISH_NM
       .split('<br/>')
+      .map((raw) => raw.trim())
+      .filter(Boolean)
       .filter((dish) => {
         const match = dish.match(/\(([0-9.]+)\)/);
         if (!match) return true;
         const nums = match[1].split('.').filter(Boolean);
         return !nums.some((n) => checkedSet.has(n));
-      })
-      .map((dish) => dish.replace(/\(([0-9.]+)\)/g, (_, nums) => ` (${nums.replace(/\.$/, '')})`))
-      .join('\n');
+      });
 
-    return `${formatDotDate(m.MLSV_YMD)}\n${dishes || '먹을 수 있는 메뉴 없음'}`;
-  }).join('\n\n');
+    const dishItemsHtml = filteredDishes.length
+      ? filteredDishes.map((dish) => {
+          const match = dish.match(/\(([0-9.]+)\)/);
+          const cleanName = dish.replace(/\(([0-9.]+)\)/g, '').trim();
+          const allergyBadge = match ? `<span class="allergy-num">${match[1].replace(/\.$/, '')}</span>` : '';
+          return `<li><span>${cleanName}</span>${allergyBadge}</li>`;
+        }).join('')
+      : '<li style="color:#8b95a1;">제외 후 표시할 메뉴가 없습니다.</li>';
 
-  DOM.mealInfo.textContent = meals;
+    return `
+      <div class="meal-card ${isToday ? 'today' : ''}">
+        <div class="meal-date-badge">
+          <span>${formatDateWithDay(m.MLSV_YMD)}</span>
+          ${isToday ? '<span class="today-tag">오늘</span>' : ''}
+        </div>
+        <ul class="dish-list">${dishItemsHtml}</ul>
+      </div>
+    `;
+  }).join('');
 }
 
-// 주간 급식 및 학사일정 조회
+function renderSchoolInfo(school) {
+  const homepage = school.HMPG_ADRES
+    ? (school.HMPG_ADRES.startsWith('http') ? school.HMPG_ADRES : `http://${school.HMPG_ADRES}`)
+    : '';
+
+  DOM.schoolInfo.innerHTML = `
+    <div class="info-row">
+      <span class="info-label">학교명</span>
+      <span class="info-value"><strong>${school.SCHUL_NM}</strong> (${school.SCHUL_KND_SC_NM} · ${school.FOND_SC_NM})</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">주소</span>
+      <span class="info-value">${school.ORG_RDNMA || '-'}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">전화번호</span>
+      <span class="info-value">${school.ORG_TELNO || '-'}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">홈페이지</span>
+      <span class="info-value">${homepage ? `<a href="${homepage}" target="_blank" rel="noopener noreferrer">${school.HMPG_ADRES}</a>` : '-'}</span>
+    </div>
+  `;
+}
+
 async function getWeeklyData(school) {
-  setUIState({ statusText: 'Loading...', showStatus: true });
+  setUIState({ statusText: '데이터를 불러오는 중입니다...', showStatus: true });
 
   const { ATPT_OFCDC_SC_CODE, SD_SCHUL_CODE } = school;
   const fromYMD = getLocalYMD(0);
@@ -176,23 +214,25 @@ async function getWeeklyData(school) {
       fetchNeis('SchoolSchedule', { ...baseParams, AA_FROM_YMD: fromYMD, AA_TO_YMD: monthToYMD })
     ]);
 
-    DOM.schoolInfo.textContent = [
-      `학교명: ${school.SCHUL_NM} (${school.SCHUL_KND_SC_NM} / ${school.FOND_SC_NM})`,
-      `주소: ${school.ORG_RDNMA}`,
-      `전화: ${school.ORG_TELNO}`,
-      `홈페이지: ${school.HMPG_ADRES}`
-    ].join('\n');
+    renderSchoolInfo(school);
 
     lastMealRows = mData?.mealServiceDietInfo?.[1]?.row || [];
     renderMeals();
 
     const schedRows = schData?.SchoolSchedule?.[1]?.row || [];
-    const scheds = schedRows
-      .filter((s) => !EXCLUDE_EVENTS.some((word) => s.EVENT_NM.includes(word)))
-      .map((s) => `${formatDotDate(s.AA_YMD)}\n${s.EVENT_NM}`)
-      .join('\n\n') || '학사일정 데이터 없음';
+    const filteredScheds = schedRows.filter(
+      (s) => !EXCLUDE_EVENTS.some((word) => s.EVENT_NM.includes(word))
+    );
 
-    DOM.schedInfo.textContent = scheds;
+    DOM.schedInfo.innerHTML = filteredScheds.length
+      ? filteredScheds.map((s) => `
+          <div class="sched-item">
+            <span class="sched-name">${s.EVENT_NM}</span>
+            <span class="sched-date">${formatDateWithDay(s.AA_YMD)}</span>
+          </div>
+        `).join('')
+      : '<div class="empty-msg">예정된 주요 학사일정이 없습니다.</div>';
+
     setUIState({ showResult: true });
   } catch (err) {
     setUIState({ statusText: '데이터를 불러오는 중 오류가 발생했습니다.', showStatus: true });
