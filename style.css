@@ -1,71 +1,367 @@
 /* 데스크탑용 */
-* { box-sizing: border-box; font-family: 'Malgun Gothic', sans-serif; }
-html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #f4f4f4; color: #222; }
-body { padding: 20px; }
-.container { max-width: 600px; margin: 0 auto; width: 100%; }
+* {
+  box-sizing: border-box;
+  font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
-header { text-align: center; margin-bottom: 20px; }
-header h1 { color: #222; font-size: 1.4rem; margin: 0 0 6px; }
-header p { color: #555; font-size: 0.9rem; margin: 0; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background: #f2f4f7;
+  color: #191f28;
+}
 
-.search-box { display: flex; gap: 6px; margin-bottom: 12px; }
-select, input[type="text"], button { padding: 10px 12px; border-radius: 0; font-size: 0.95rem; }
-select, input[type="text"] { border: 1px solid #bbb; background: #fff; outline: none; }
-input[type="text"] { flex: 1; }
-select:focus, input[type="text"]:focus { border-color: #333; }
-button { background: #333; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-button:hover { background: #111; }
+body {
+  padding: 20px;
+}
 
-.status { text-align: center; color: #666; padding: 10px; font-size: 0.9rem; }
-.hidden { display: none !important; }
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
 
-.school-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-.school-btn { text-align: left; background: #fff; color: #222; border: 1px solid #bbb; font-weight: normal; }
-.school-btn:hover { background: #eee; border-color: #333; }
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
 
-.card { background: #fff; border: 1px solid #ddd; border-radius: 0; padding: 16px; margin-bottom: 12px; }
-.card h2 { margin: 0 0 10px; font-size: 1rem; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
-pre { white-space: pre-line; line-height: 1.6; font-size: 0.9rem; margin: 0; font-family: inherit; }
+header h1 {
+  color: #191f28;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0 0 6px;
+}
+
+header p {
+  color: #4e5968;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.search-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+select, input[type="text"], button {
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+select, input[type="text"] {
+  border: 1px solid #d1d6db;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="text"] {
+  flex: 1;
+}
+
+select:focus, input[type="text"]:focus {
+  border-color: #3182f6;
+}
+
+button {
+  background: #3182f6;
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #1b64da;
+}
+
+.sub-btn {
+  background: #f2f4f7;
+  color: #4e5968;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.sub-btn:hover {
+  background: #e5e8eb;
+}
+
+.status {
+  text-align: center;
+  color: #4e5968;
+  padding: 16px;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.school-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.school-btn {
+  text-align: left;
+  background: #fff;
+  color: #191f28;
+  border: 1px solid #e5e8eb;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.school-btn:hover {
+  background: #f9fafb;
+  border-color: #3182f6;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e8eb;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  color: #191f28;
+  font-weight: 700;
+}
+
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-header-row h2 {
+  margin: 0;
+}
+
+.info-text p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #4e5968;
+  line-height: 1.5;
+}
+
+.school-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.info-row {
+  display: flex;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.info-label {
+  color: #6b7684;
+  min-width: 65px;
+  font-weight: 600;
+}
+
+.info-value {
+  color: #191f28;
+  word-break: break-all;
+}
+
+.info-value a {
+  color: #3182f6;
+  text-decoration: none;
+}
 
 .allergy-box {
-  display: flex; flex-wrap: wrap; gap: 6px 10px;
-  background: #f9f9f9; border: 1px solid #e0e0e0; padding: 10px; margin-bottom: 12px;
-  font-size: 0.8rem; color: #333;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  color: #333d4b;
 }
-.allergy-box label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-.allergy-box input[type="checkbox"] { flex: none; width: 14px; height: 14px; margin: 0; padding: 0; }
 
-.info-text p { margin: 0; font-size: 0.88rem; color: #444; line-height: 1.5; }
-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #ccc; text-align: center; font-size: 0.78rem; color: #666; line-height: 1.5; }
-footer p { margin: 4px 0; }
+.allergy-box label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
-/* 모바일용 (가로 600px 이하일 때 적용) */
+.allergy-box input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #3182f6;
+}
+
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.meal-card {
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.meal-card.today {
+  background: #f0f6ff;
+  border-color: #90c2ff;
+}
+
+.meal-date-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #191f28;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+.today-tag {
+  background: #3182f6;
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.dish-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.88rem;
+  color: #333d4b;
+  line-height: 1.55;
+}
+
+.dish-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.allergy-num {
+  color: #8b95a1;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.sched-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sched-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.sched-date {
+  font-weight: 700;
+  color: #3182f6;
+  font-size: 0.84rem;
+}
+
+.sched-name {
+  color: #191f28;
+  font-weight: 500;
+}
+
+.empty-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #8b95a1;
+  font-size: 0.88rem;
+  padding: 16px 0;
+}
+
+footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid #d1d6db;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #6b7684;
+  line-height: 1.5;
+}
+
+footer p {
+  margin: 4px 0;
+}
+
+/* 모바일용 (가로600픽셀 미만) */
 @media (max-width: 600px) {
-  body { padding: 12px; }
-  header { text-align: left; margin-bottom: 14px; }
-  header h1 { font-size: 1.3rem; }
-  header p { font-size: 0.85rem; line-height: 1.4; }
+  body {
+    padding: 12px;
+  }
 
-  .search-box { flex-wrap: wrap; }
-  .search-box select { width: 100%; }
-  select, input[type="text"], button { padding: 10px; font-size: 16px; }
-  input[type="text"] { min-width: 0; }
-  button { white-space: nowrap; }
+  header {
+    text-align: left;
+  }
 
-  .school-btn { font-size: 0.88rem; white-space: normal; line-height: 1.4; }
-  .card { padding: 12px; }
-  pre { white-space: pre-wrap; word-break: break-word; font-size: 0.88rem; }
+  .search-box {
+    flex-wrap: wrap;
+  }
+
+  .search-box select {
+    width: 100%;
+  }
+
+  select, input[type="text"], button {
+    font-size: 16px;
+  }
+
+  .meal-grid {
+    grid-template-columns: 1fr;
+  }
 
   .allergy-box {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-items: start;
-    gap: 8px 6px;
-    padding: 10px;
-    font-size: 0.82rem;
   }
-  .allergy-box label { width: 100%; justify-content: flex-start; }
-  .allergy-box input[type="checkbox"] { width: 15px; height: 15px; }
 
-  footer { text-align: left; }
+  footer {
+    text-align: left;
+  }
 }
